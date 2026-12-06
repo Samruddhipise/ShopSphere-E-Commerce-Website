@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — ShopSphere</title>
+  <link rel="stylesheet" href="/css/commerce.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">🛒 ShopSphere</a>
+      <a href="index.html" class="nav-pill-link">Storefront</a>
+      <a href="checkout.html" class="nav-pill-link active">Checkout</a>
+      <a href="orders.html" class="nav-pill-link">My Orders</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="theme-btn" id="themeToggleBtn">🌙 Theme</button>
+      <div class="auth-nav-area" id="authNavArea"></div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1>Secure Checkout</h1>
+        <p class="subtitle">Select your delivery address, verify items, and place your Cash on Delivery order.</p>
+      </div>
+      <a href="index.html" class="btn btn-outline no-print">← Back to Store</a>
+    </div>
+
+    <div id="checkoutBanner" class="alert-banner" role="alert"></div>
+
+    <div id="checkoutLoading" class="state-box">
+      <div class="spinner"></div>
+      <p>Loading your cart and saved delivery addresses...</p>
+    </div>
+
+    <div id="checkoutEmpty" class="state-box" style="display:none;">
+      <h2>Your cart is empty</h2>
+      <p class="subtitle" style="margin:10px 0 18px;">Add products from the catalog before checking out.</p>
+      <a href="index.html" class="btn btn-primary">Browse Products</a>
+    </div>
+
+    <div id="checkoutContent" class="checkout-grid" style="display:none;">
+      <div>
+        <!-- STEP 1: DELIVERY ADDRESSES -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>1. Delivery Address</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleNewAddressBtn">+ Add New Address</button>
+          </div>
+
+          <div id="savedAddressList" class="address-grid"></div>
+
+          <form id="addressForm" style="display:none;margin-top:16px;padding-top:16px;border-top:1px dashed var(--border);">
+            <h3 id="addressFormTitle" style="font-size:15.5px;margin-bottom:12px;">Add Delivery Address</h3>
+            <input type="hidden" id="editingAddressId">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="addrFullName">Full Name *</label>
+                <input type="text" id="addrFullName" maxlength="120" placeholder="Recipient full name" required>
+              </div>
+              <div class="form-field">
+                <label for="addrMobile">Mobile Number *</label>
+                <input type="tel" id="addrMobile" maxlength="14" placeholder="10-digit mobile number" required>
+              </div>
+              <div class="form-field">
+                <label for="addrHouse">House / Flat No. *</label>
+                <input type="text" id="addrHouse" maxlength="120" placeholder="e.g. Flat 402, Lotus Residency" required>
+              </div>
+              <div class="form-field">
+                <label for="addrStreet">Street &amp; Area *</label>
+                <input type="text" id="addrStreet" maxlength="220" placeholder="e.g. MG Road, Indiranagar" required>
+              </div>
+              <div class="form-field">
+                <label for="addrLandmark">Landmark (Optional)</label>
+                <input type="text" id="addrLandmark" maxlength="160" placeholder="Near Metro Station / Park">
+              </div>
+              <div class="form-field">
+                <label for="addrCity">City *</label>
+                <input type="text" id="addrCity" maxlength="80" placeholder="e.g. Bengaluru" required>
+              </div>
+              <div class="form-field">
+                <label for="addrState">State *</label>
+                <input type="text" id="addrState" maxlength="80" placeholder="e.g. Karnataka" required>
+              </div>
+              <div class="form-field">
+                <label for="addrPincode">6-Digit PIN Code *</label>
+                <input type="text" id="addrPincode" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="e.g. 560038" required>
+              </div>
+              <div class="form-field">
+                <label for="addrType">Address Type *</label>
+                <select id="addrType">
+                  <option value="Home">Home</option>
+                  <option value="Work">Work</option>
+                </select>
+              </div>
+              <div class="form-field" style="justify-content:flex-end;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;">
+                  <input type="checkbox" id="addrDefault"> Set as default delivery address
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" id="saveAddressBtn">Save Address</button>
+              <button type="button" class="btn btn-outline" id="cancelAddressBtn">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 2: PAYMENT METHOD -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>2. Payment Method</h2>
+          </div>
+          <div class="payment-options">
+            <label class="pay-option active">
+              <div class="pay-left">
+                <input type="radio" name="paymentMethod" value="COD" checked>
+                <div>
+                  <div class="pay-title">Cash on Delivery (COD)</div>
+                  <div class="pay-desc">Pay when your package arrives at your doorstep.</div>
+                </div>
+              </div>
+              <span class="enabled-pill">Available</span>
+            </label>
+
+            <div class="pay-option disabled" aria-disabled="true">
+              <div class="pay-left">
+                <input type="radio" name="paymentMethod" value="UPI" disabled>
+                <div>
+                  <div class="pay-title">UPI (GPay, PhonePe, Paytm)</div>
+                  <div class="pay-desc">Instant UPI payments will be unlocked in a future release.</div>
+                </div>
+              </div>
+              <span class="coming-soon-pill">Coming Soon</span>
+            </div>
+
+            <div class="pay-option disabled" aria-disabled="true">
+              <div class="pay-left">
+                <input type="radio" name="paymentMethod" value="CARD" disabled>
+                <div>
+                  <div class="pay-title">Debit / Credit Card</div>
+                  <div class="pay-desc">Online card checkout via Razorpay coming soon.</div>
+                </div>
+              </div>
+              <span class="coming-soon-pill">Coming Soon</span>
+            </div>
+
+            <div class="pay-option disabled" aria-disabled="true">
+              <div class="pay-left">
+                <input type="radio" name="paymentMethod" value="NETBANKING" disabled>
+                <div>
+                  <div class="pay-title">Net Banking &amp; Wallets</div>
+                  <div class="pay-desc">Direct online banking gateway coming soon.</div>
+                </div>
+              </div>
+              <span class="coming-soon-pill">Coming Soon</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: REVIEW ITEMS -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>3. Review Items (<span id="reviewItemCount">0</span>)</h2>
+            <a href="index.html" class="btn btn-outline btn-sm">Modify Cart</a>
+          </div>
+          <div id="checkoutItemsList"></div>
+        </section>
+      </div>
+
+      <!-- ORDER SUMMARY SIDEBAR -->
+      <aside class="panel summary-sticky">
+        <div class="panel-head">
+          <h2>Order Summary</h2>
+        </div>
+
+        <div class="summary-lines">
+          <div class="sum-line">
+            <span>Subtotal (MRP)</span>
+            <span id="sumOriginal">₹0</span>
+          </div>
+          <div class="sum-line">
+            <span>Product Discounts</span>
+            <span id="sumDiscount" class="save-green">-₹0</span>
+          </div>
+          <div class="sum-line">
+            <span>Items Subtotal</span>
+            <span id="sumSubtotal">₹0</span>
+          </div>
+          <div class="sum-line">
+            <span>Delivery Charges</span>
+            <span id="sumDelivery">₹0</span>
+          </div>
+          <div id="freeDeliveryHint" style="font-size:12px;color:var(--muted);"></div>
+          <div class="sum-line sum-total">
+            <span>Final Payable</span>
+            <span id="sumTotal">₹0</span>
+          </div>
+        </div>
+
+        <div class="review-snapshot" id="orderReviewSnapshot">
+          Select a delivery address to review your order before confirmation.
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width:100%;padding:13px;font-size:15.5px;" id="confirmOrderBtn">
+          Confirm &amp; Place Order (COD)
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth-ui.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

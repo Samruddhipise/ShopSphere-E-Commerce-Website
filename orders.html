@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — ShopSphere</title>
+  <link rel="stylesheet" href="/css/commerce.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">🛒 ShopSphere</a>
+      <a href="index.html" class="nav-pill-link">Storefront</a>
+      <a href="checkout.html" class="nav-pill-link">Checkout</a>
+      <a href="orders.html" class="nav-pill-link active">My Orders</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="theme-btn" id="themeToggleBtn">🌙 Theme</button>
+      <div class="auth-nav-area" id="authNavArea"></div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="orders-list-section">
+      <div class="page-header no-print">
+        <div>
+          <h1>My Orders</h1>
+          <p class="subtitle">Track order progress, inspect items, print order summaries, or cancel eligible orders.</p>
+        </div>
+        <a href="index.html" class="btn btn-primary">Continue Shopping</a>
+      </div>
+
+      <div id="ordersBanner" class="alert-banner no-print" role="alert"></div>
+
+      <div id="ordersLoading" class="state-box">
+        <div class="spinner"></div>
+        <p>Loading your order history...</p>
+      </div>
+
+      <div id="ordersEmpty" class="state-box" style="display:none;">
+        <h2>No orders yet</h2>
+        <p class="subtitle" style="margin:10px 0 18px;">Once you place an order on ShopSphere, you can track and manage it here.</p>
+        <a href="index.html" class="btn btn-primary">Explore Catalog</a>
+      </div>
+
+      <div id="ordersList"></div>
+    </div>
+  </main>
+
+  <!-- ORDER DETAIL & PRINTABLE SUMMARY MODAL -->
+  <div id="orderDetailModal" class="modal-backdrop">
+    <div class="modal-card" id="orderDetailCard"></div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth-ui.js"></script>
+  <script src="/js/orders.js"></script>
+</body>
+</html>

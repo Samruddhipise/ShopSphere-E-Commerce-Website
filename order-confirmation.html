@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed — ShopSphere</title>
+  <link rel="stylesheet" href="/css/commerce.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="logo">🛒 ShopSphere</a>
+      <a href="index.html" class="nav-pill-link">Storefront</a>
+      <a href="orders.html" class="nav-pill-link">My Orders</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="theme-btn" id="themeToggleBtn">🌙 Theme</button>
+      <div class="auth-nav-area" id="authNavArea"></div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div id="confirmBanner" class="alert-banner" role="alert"></div>
+
+    <div id="confirmLoading" class="state-box">
+      <div class="spinner"></div>
+      <p>Loading your order confirmation...</p>
+    </div>
+
+    <div id="confirmContent" style="display:none;">
+      <section class="panel confirm-hero">
+        <div class="confirm-icon">✓</div>
+        <h1 style="font-size:28px;">Order Placed Successfully!</h1>
+        <p class="subtitle" style="margin-top:6px;">
+          Thank you for shopping with ShopSphere. Your order has been recorded and is ready for confirmation.
+        </p>
+        <div style="margin-top:14px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:14.5px;">
+          <span>Order ID: <strong id="confOrderNumber"></strong></span>
+          <span>Date: <strong id="confOrderDate"></strong></span>
+          <span id="confStatusBadge" class="status-pill status-placed">Placed</span>
+        </div>
+        <div class="confirm-actions no-print">
+          <a href="orders.html" class="btn btn-primary">View My Orders</a>
+          <a href="index.html" class="btn btn-secondary">Continue Shopping</a>
+          <button type="button" class="btn btn-outline" id="printConfirmBtn">🖨️ Print Summary</button>
+        </div>
+      </section>
+
+      <div class="checkout-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Ordered Items (<span id="confItemCount">0</span>)</h2>
+          </div>
+          <div id="confItemsList"></div>
+        </section>
+
+        <aside>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Delivery &amp; Payment</h2>
+            </div>
+            <div class="addr-lines" id="confShippingBox" style="margin-bottom:14px;"></div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);font-size:13.5px;">
+              <div><strong>Payment Method:</strong> <span id="confPayMethod">Cash on Delivery</span></div>
+              <div style="margin-top:4px;"><strong>Payment Status:</strong> <span id="confPayStatus">Pending (Pay on Delivery)</span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Amount Breakdown</h2>
+            </div>
+            <div class="summary-lines">
+              <div class="sum-line"><span>Subtotal (MRP)</span><span id="confOrigSub">₹0</span></div>
+              <div class="sum-line"><span>Product Discounts</span><span id="confDisc" class="save-green">-₹0</span></div>
+              <div class="sum-line"><span>Delivery Charges</span><span id="confDelivery">₹0</span></div>
+              <div class="sum-line sum-total"><span>Total Payable</span><span id="confTotal">₹0</span></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth-ui.js"></script>
+  <script src="/js/order-confirmation.js"></script>
+</body>
+</html>

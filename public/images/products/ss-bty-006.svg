@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#f8fafc"/>
+  <rect x="24" y="24" width="552" height="552" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="165" y="76" width="270" height="36" rx="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="300" y="99" font-size="13.5" font-weight="700" fill="#92400e" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">IMAGE PENDING MANUAL REVIEW</text>
+  <rect x="210" y="150" width="180" height="180" rx="20" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="300" y="232" font-size="44" text-anchor="middle" font-family="Segoe UI Emoji, sans-serif">📷</text>
+  <text x="300" y="275" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">Beauty &amp; Personal Care</text>
+  <text x="300" y="388" font-size="22" font-weight="700" fill="#004e89" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">Kama Ayurveda Pure Rose</text>
+  <text x="300" y="420" font-size="22" font-weight="700" fill="#004e89" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">Water Toner</text>
+  <text x="300" y="468" font-size="16" font-weight="600" fill="#ff6b35" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">Brand: Kama Ayurveda</text>
+  <text x="300" y="512" font-size="13" font-weight="600" fill="#94a3b8" text-anchor="middle" font-family="Consolas, monospace">SKU: SS-BTY-006</text>
+</svg>

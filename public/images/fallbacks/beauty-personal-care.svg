@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8e24aa"/>
+      <stop offset="100%" stop-color="#1a237e"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="300" cy="180" r="78" fill="rgba(255,255,255,0.14)"/>
+  <text x="300" y="205" font-size="72" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">✨</text>
+  <text x="300" y="305" font-size="28" font-weight="700" fill="#f7b801" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">Beauty &amp; Personal Care</text>
+  <text x="300" y="342" font-size="16" fill="#ffffff" opacity="0.85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">ShopSphere Catalog Image</text>
+</svg>
