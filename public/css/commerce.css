@@ -241,8 +241,8 @@ body.dark .panel-head h2 {
 }
 
 body.dark .btn-danger-soft {
-  background: rgba(248, 113, 113, 0.16);
-  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.22);
+  color: #fecaca;
 }
 
 .btn-sm {

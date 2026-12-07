@@ -581,7 +581,7 @@
       applyServerCart(cartRes);
       applyServerWishlist(wishRes);
 
-      if (mergeMessage) {
+      if (mergeMessage && state.cart.length > 0) {
         showToast(mergeMessage, "success");
       }
     } catch (err) {

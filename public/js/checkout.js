@@ -364,6 +364,12 @@
     initTheme();
     bindEvents();
 
+    window.addEventListener("shopsphere:auth-changed", (e) => {
+      if (!e.detail || !e.detail.user) {
+        window.location.href = "login.html?redirect=checkout.html";
+      }
+    });
+
     if (global.ShopSphereAuth && global.ShopSphereAuth.whenReady) {
       await global.ShopSphereAuth.whenReady();
     }
@@ -391,6 +397,12 @@
       document.getElementById("checkoutContent").style.display = "grid";
       renderCartSummary();
       renderAddresses();
+
+      const mergeNotice = sessionStorage.getItem("shopsphere_merge_notice");
+      if (mergeNotice) {
+        sessionStorage.removeItem("shopsphere_merge_notice");
+        showToast(mergeNotice, "success");
+      }
     } catch (err) {
       document.getElementById("checkoutLoading").style.display = "none";
       showBanner(err.message || "Failed to load checkout summary.", "error");

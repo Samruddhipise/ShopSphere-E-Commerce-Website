@@ -71,6 +71,11 @@
       window.location.href = "login.html";
       return;
     }
+    const modal = document.getElementById("profileModal");
+    if (!modal) {
+      window.location.href = "index.html?openProfile=1";
+      return;
+    }
     clearProfileStatus();
     document.getElementById("profileName").value = currentUser.full_name || "";
     document.getElementById("profileEmail").value = currentUser.email || "";
@@ -78,7 +83,7 @@
     document.getElementById("currentPasswordInput").value = "";
     document.getElementById("newPasswordInput").value = "";
     document.getElementById("confirmNewPasswordInput").value = "";
-    document.getElementById("profileModal").style.display = "flex";
+    modal.style.display = "flex";
   }
 
   function closeProfileModal() {
@@ -199,6 +204,11 @@
     renderNavbarAuth();
     resolveAuthReady(currentUser);
     emitAuthChanged();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("openProfile") === "1" && currentUser && document.getElementById("profileModal")) {
+      openProfileModal();
+    }
   }
 
   global.ShopSphereAuth = {

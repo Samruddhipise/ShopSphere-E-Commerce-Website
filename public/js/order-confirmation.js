@@ -103,6 +103,12 @@
   async function initConfirmation() {
     initTheme();
 
+    window.addEventListener("shopsphere:auth-changed", (e) => {
+      if (!e.detail || !e.detail.user) {
+        window.location.href = "login.html?redirect=orders.html";
+      }
+    });
+
     if (global.ShopSphereAuth && global.ShopSphereAuth.whenReady) {
       await global.ShopSphereAuth.whenReady();
     }
