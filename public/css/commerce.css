@@ -441,6 +441,53 @@ body.dark .tag-pill {
   white-space: nowrap;
 }
 
+.test-mode-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #dbeafe;
+  color: #1e40af;
+  white-space: nowrap;
+}
+
+.rzp-channels-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 78, 137, 0.05);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+body.dark .rzp-channels-box {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rzp-channel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rzp-chip {
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rzp-chip.selected {
+  border-color: var(--primary);
+  background: rgba(255, 107, 53, 0.14);
+  color: var(--primary);
+}
+
 /* ORDER ITEMS LIST */
 .item-row {
   display: flex;

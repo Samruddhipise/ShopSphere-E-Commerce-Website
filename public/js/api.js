@@ -182,6 +182,27 @@
       request(`/api/orders/${encodeURIComponent(idOrNumber)}/cancel`, {
         method: "POST",
         body: JSON.stringify({ reason })
+      }),
+    createRazorpayOrder: (payload, idempotencyKey = "") =>
+      request("/api/payments/razorpay/create-order", {
+        method: "POST",
+        headers: idempotencyKey ? { "X-Idempotency-Key": idempotencyKey } : {},
+        body: JSON.stringify(payload)
+      }),
+    verifyRazorpayPayment: (payload) =>
+      request("/api/payments/razorpay/verify", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }),
+    recordRazorpayFailure: (payload) =>
+      request("/api/payments/razorpay/fail", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }),
+    cancelRazorpayAttempt: (payload) =>
+      request("/api/payments/razorpay/cancel", {
+        method: "POST",
+        body: JSON.stringify(payload)
       })
   };
 })(window);

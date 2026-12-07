@@ -88,7 +88,20 @@
 
     document.getElementById("confPayMethod").textContent = order.payment_method_label;
     document.getElementById("confPayStatus").textContent =
-      order.payment_status === "paid" ? "Paid" : "Pending (Pay on Delivery)";
+      order.payment_status === "paid"
+        ? "Paid (Verified)"
+        : order.payment_status === "failed"
+        ? "Payment Failed"
+        : order.payment_method === "COD"
+        ? "Pending (Pay on Delivery)"
+        : "Pending Payment";
+
+    const refRow = document.getElementById("confPayRefRow");
+    const refVal = document.getElementById("confPayRef");
+    if (refRow && refVal && order.payment_details && order.payment_details.razorpay_payment_id) {
+      refVal.textContent = order.payment_details.razorpay_payment_id;
+      refRow.style.display = "block";
+    }
 
     const p = order.pricing;
     document.getElementById("confOrigSub").textContent = formatINR(p.original_subtotal);

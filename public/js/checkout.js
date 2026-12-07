@@ -2,7 +2,10 @@
   const state = {
     cart: null,
     addresses: [],
+    razorpayStatus: { configured: false, test_mode: true },
     selectedAddressId: null,
+    selectedPaymentMethod: "COD",
+    selectedChannel: "all",
     idempotencyKey: "",
     placingOrder: false
   };
@@ -194,6 +197,35 @@
     renderReviewSnapshot();
   }
 
+  function updatePaymentUI() {
+    const codCard = document.getElementById("optCodCard");
+    const rzpCard = document.getElementById("optRazorpayCard");
+    const rzpBox = document.getElementById("rzpChannelsBox");
+    const cfgNotice = document.getElementById("rzpConfigNotice");
+    const rzpDesc = document.getElementById("rzpStatusDesc");
+
+    const isRzp = state.selectedPaymentMethod === "RAZORPAY";
+    if (codCard) codCard.classList.toggle("active", !isRzp);
+    if (rzpCard) rzpCard.classList.toggle("active", isRzp);
+    if (rzpBox) rzpBox.style.display = isRzp ? "block" : "none";
+
+    if (rzpDesc) {
+      rzpDesc.textContent = state.razorpayStatus.configured
+        ? "Hosted Razorpay Test Mode Checkout supporting UPI, Cards, NetBanking & Wallets."
+        : "Razorpay Test Mode ready — configure RAZORPAY_KEY_ID (rzp_test_*) and RAZORPAY_KEY_SECRET in .env to launch live test checkout.";
+    }
+    if (cfgNotice) {
+      if (!state.razorpayStatus.configured && isRzp) {
+        cfgNotice.style.display = "block";
+        cfgNotice.textContent =
+          "Note: Test keys are not configured in .env yet. Add your rzp_test_* credentials to .env or choose Cash on Delivery.";
+      } else {
+        cfgNotice.style.display = "none";
+      }
+    }
+    renderReviewSnapshot();
+  }
+
   function renderReviewSnapshot() {
     const box = document.getElementById("orderReviewSnapshot");
     const confirmBtn = document.getElementById("confirmOrderBtn");
@@ -201,6 +233,10 @@
 
     const selected = state.addresses.find((a) => a.id === state.selectedAddressId);
     const hasStockIssues = Boolean(state.cart?.summary?.has_stock_issues);
+    const payLabel =
+      state.selectedPaymentMethod === "RAZORPAY"
+        ? `Online Payment — Razorpay Test Mode (${state.selectedChannel.toUpperCase()})`
+        : "Cash on Delivery";
 
     if (!selected) {
       box.innerHTML = "<strong>Action required:</strong> Save and select a delivery address above before confirming your order.";
@@ -209,12 +245,18 @@
         <div><strong>Delivering to:</strong> ${escapeHtml(selected.full_name)} (${escapeHtml(selected.address_type)})</div>
         <div>${escapeHtml(selected.house_flat)}, ${escapeHtml(selected.street_area)}, ${escapeHtml(selected.city)}, ${escapeHtml(selected.state)} - ${escapeHtml(selected.pincode)}</div>
         <div><strong>Mobile:</strong> ${escapeHtml(selected.mobile_number)}</div>
-        <div><strong>Payment:</strong> Cash on Delivery (Pay ${formatINR(state.cart?.summary?.payable_total || 0)} at delivery)</div>
+        <div><strong>Payment:</strong> ${escapeHtml(payLabel)} (${formatINR(state.cart?.summary?.payable_total || 0)})</div>
       `;
     }
 
     if (confirmBtn) {
       confirmBtn.disabled = state.placingOrder || !selected || hasStockIssues || !(state.cart?.items?.length);
+      if (!state.placingOrder) {
+        confirmBtn.textContent =
+          state.selectedPaymentMethod === "RAZORPAY"
+            ? "Pay Online with Razorpay (Test Mode)"
+            : "Confirm & Place Order (COD)";
+      }
     }
   }
 
@@ -323,6 +365,25 @@
       }
     });
 
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) {
+          state.selectedPaymentMethod = radio.value;
+          updatePaymentUI();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-rzp-channel]").forEach((chip) => {
+      chip.addEventListener("click", (e) => {
+        e.preventDefault();
+        state.selectedChannel = chip.dataset.rzpChannel || "all";
+        document.querySelectorAll("[data-rzp-channel]").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        renderReviewSnapshot();
+      });
+    });
+
     document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
       if (state.placingOrder) return;
       showBanner("");
@@ -335,27 +396,128 @@
       const btn = document.getElementById("confirmOrderBtn");
       state.placingOrder = true;
       btn.disabled = true;
-      btn.textContent = "Placing Order...";
 
+      if (state.selectedPaymentMethod === "COD") {
+        btn.textContent = "Placing Order...";
+        try {
+          const res = await global.ShopSphereAPI.placeOrder(
+            {
+              address_id: state.selectedAddressId,
+              payment_method: "COD"
+            },
+            state.idempotencyKey
+          );
+
+          showToast(res.message || "Order placed successfully!");
+          const orderRef = res.order?.order_number || res.order?.id;
+          window.location.href = `order-confirmation.html?order=${encodeURIComponent(orderRef)}`;
+        } catch (err) {
+          state.idempotencyKey = newIdempotencyKey();
+          showBanner(err.message || "Could not place your order. Please review your details.", "error");
+          state.placingOrder = false;
+          renderReviewSnapshot();
+        }
+        return;
+      }
+
+      // Online Razorpay Test Mode Checkout
+      btn.textContent = "Initializing Razorpay Test Checkout...";
       try {
-        const res = await global.ShopSphereAPI.placeOrder(
+        const initRes = await global.ShopSphereAPI.createRazorpayOrder(
           {
             address_id: state.selectedAddressId,
-            payment_method: "COD"
+            payment_channel: state.selectedChannel
           },
           state.idempotencyKey
         );
 
-        showToast(res.message || "Order placed successfully!");
-        const orderRef = res.order?.order_number || res.order?.id;
-        window.location.href = `order-confirmation.html?order=${encodeURIComponent(orderRef)}`;
+        if (initRes.already_paid && initRes.order) {
+          window.location.href = `order-confirmation.html?order=${encodeURIComponent(initRes.order.order_number)}`;
+          return;
+        }
+
+        if (typeof global.Razorpay !== "function") {
+          throw new Error("Razorpay Checkout script failed to load. Check network access or choose Cash on Delivery.");
+        }
+
+        const rzpCfg = initRes.razorpay;
+        const shopOrder = initRes.order;
+        let handledOutcome = false;
+
+        const rzp = new global.Razorpay({
+          key: rzpCfg.key_id,
+          amount: rzpCfg.amount,
+          currency: rzpCfg.currency,
+          name: "ShopSphere",
+          description: `Order ${shopOrder.order_number} (Test Mode)`,
+          order_id: rzpCfg.order_id,
+          prefill: rzpCfg.prefill,
+          theme: { color: "#ff6b35" },
+          handler: async (response) => {
+            handledOutcome = true;
+            btn.textContent = "Verifying Payment...";
+            try {
+              const verifyRes = await global.ShopSphereAPI.verifyRazorpayPayment({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                payment_channel: state.selectedChannel
+              });
+              showToast(verifyRes.message || "Payment verified!");
+              const orderRef = verifyRes.order?.order_number || shopOrder.order_number;
+              window.location.href = `order-confirmation.html?order=${encodeURIComponent(orderRef)}`;
+            } catch (verifyErr) {
+              state.idempotencyKey = newIdempotencyKey();
+              showBanner(verifyErr.message || "Payment verification failed. Your cart remains intact.", "error");
+              state.placingOrder = false;
+              renderReviewSnapshot();
+            }
+          },
+          modal: {
+            ondismiss: async () => {
+              if (handledOutcome) return;
+              handledOutcome = true;
+              try {
+                const cancelRes = await global.ShopSphereAPI.cancelRazorpayAttempt({
+                  razorpay_order_id: rzpCfg.order_id
+                });
+                showBanner(cancelRes.message || "Payment cancelled. Your cart items are still saved.", "error");
+                showToast("Payment cancelled.", "error");
+              } catch (_e) {
+                showBanner("Payment cancelled. Your cart items remain saved.", "error");
+              } finally {
+                state.idempotencyKey = newIdempotencyKey();
+                state.placingOrder = false;
+                renderReviewSnapshot();
+              }
+            }
+          }
+        });
+
+        rzp.on("payment.failed", async (failResp) => {
+          if (handledOutcome) return;
+          handledOutcome = true;
+          const desc = failResp?.error?.description || "Payment failed at Razorpay gateway.";
+          try {
+            await global.ShopSphereAPI.recordRazorpayFailure({
+              razorpay_order_id: rzpCfg.order_id,
+              reason: desc
+            });
+          } catch (_e) {
+            // Keep UI responsive
+          }
+          state.idempotencyKey = newIdempotencyKey();
+          showBanner(`Payment Failed: ${desc} Your cart is safe — retry online or choose Cash on Delivery.`, "error");
+          state.placingOrder = false;
+          renderReviewSnapshot();
+        });
+
+        rzp.open();
       } catch (err) {
-        // Rotate key only when validation failed so user can fix cart & retry cleanly
         state.idempotencyKey = newIdempotencyKey();
-        showBanner(err.message || "Could not place your order. Please review your details.", "error");
+        showBanner(err.message || "Unable to start Razorpay Test Mode checkout.", "error");
         state.placingOrder = false;
         renderReviewSnapshot();
-        btn.textContent = "Confirm & Place Order (COD)";
       }
     });
   }
@@ -386,6 +548,7 @@
       const data = await global.ShopSphereAPI.getCheckoutSummary();
       state.cart = data.cart;
       state.addresses = data.addresses || [];
+      state.razorpayStatus = data.razorpay || { configured: false, test_mode: true };
 
       document.getElementById("checkoutLoading").style.display = "none";
 
@@ -397,6 +560,7 @@
       document.getElementById("checkoutContent").style.display = "grid";
       renderCartSummary();
       renderAddresses();
+      updatePaymentUI();
 
       const mergeNotice = sessionStorage.getItem("shopsphere_merge_notice");
       if (mergeNotice) {

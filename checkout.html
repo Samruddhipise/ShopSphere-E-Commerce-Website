@@ -114,8 +114,8 @@
           <div class="panel-head">
             <h2>2. Payment Method</h2>
           </div>
-          <div class="payment-options">
-            <label class="pay-option active">
+          <div class="payment-options" id="paymentMethodList">
+            <label class="pay-option active" id="optCodCard">
               <div class="pay-left">
                 <input type="radio" name="paymentMethod" value="COD" checked>
                 <div>
@@ -126,37 +126,26 @@
               <span class="enabled-pill">Available</span>
             </label>
 
-            <div class="pay-option disabled" aria-disabled="true">
-              <div class="pay-left">
-                <input type="radio" name="paymentMethod" value="UPI" disabled>
-                <div>
-                  <div class="pay-title">UPI (GPay, PhonePe, Paytm)</div>
-                  <div class="pay-desc">Instant UPI payments will be unlocked in a future release.</div>
+            <div class="pay-option" id="optRazorpayCard">
+              <label class="pay-left" style="flex:1;cursor:pointer;">
+                <input type="radio" name="paymentMethod" value="RAZORPAY">
+                <div style="flex:1;">
+                  <div class="pay-title">Pay Online via Razorpay (UPI, Card, Net Banking, Wallet)</div>
+                  <div class="pay-desc" id="rzpStatusDesc">Hosted Razorpay Test Mode Checkout — no live charges are made.</div>
+                  <div class="rzp-channels-box" id="rzpChannelsBox" style="display:none;">
+                    <div><strong>Preferred Test-Mode Method:</strong></div>
+                    <div class="rzp-channel-chips">
+                      <button type="button" class="rzp-chip selected" data-rzp-channel="all">All Hosted Methods</button>
+                      <button type="button" class="rzp-chip" data-rzp-channel="upi">UPI (Test)</button>
+                      <button type="button" class="rzp-chip" data-rzp-channel="card">Card (Test)</button>
+                      <button type="button" class="rzp-chip" data-rzp-channel="netbanking">NetBanking (Test)</button>
+                      <button type="button" class="rzp-chip" data-rzp-channel="wallet">Wallet (Test)</button>
+                    </div>
+                    <div id="rzpConfigNotice" style="margin-top:8px;color:#b45309;font-weight:600;display:none;"></div>
+                  </div>
                 </div>
-              </div>
-              <span class="coming-soon-pill">Coming Soon</span>
-            </div>
-
-            <div class="pay-option disabled" aria-disabled="true">
-              <div class="pay-left">
-                <input type="radio" name="paymentMethod" value="CARD" disabled>
-                <div>
-                  <div class="pay-title">Debit / Credit Card</div>
-                  <div class="pay-desc">Online card checkout via Razorpay coming soon.</div>
-                </div>
-              </div>
-              <span class="coming-soon-pill">Coming Soon</span>
-            </div>
-
-            <div class="pay-option disabled" aria-disabled="true">
-              <div class="pay-left">
-                <input type="radio" name="paymentMethod" value="NETBANKING" disabled>
-                <div>
-                  <div class="pay-title">Net Banking &amp; Wallets</div>
-                  <div class="pay-desc">Direct online banking gateway coming soon.</div>
-                </div>
-              </div>
-              <span class="coming-soon-pill">Coming Soon</span>
+              </label>
+              <span class="test-mode-pill">Test Mode</span>
             </div>
           </div>
         </section>
@@ -214,6 +203,7 @@
 
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/auth-ui.js"></script>
   <script src="/js/checkout.js"></script>

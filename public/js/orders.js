@@ -121,6 +121,8 @@
         <div><strong>Payment:</strong> ${escapeHtml(order.payment_method_label)} (${escapeHtml(order.payment_status)})</div>
       </div>
 
+      ${order.payment_details && order.payment_details.razorpay_payment_id ? `<div class="subtitle" style="margin-bottom:8px;">Razorpay Payment ID: <strong>${escapeHtml(order.payment_details.razorpay_payment_id)}</strong></div>` : ""}
+      ${order.payment_details && order.payment_details.failure_reason && order.payment_status !== "paid" ? `<div class="subtitle" style="margin-bottom:8px;color:#b91c1c;">Payment Note: ${escapeHtml(order.payment_details.failure_reason)}</div>` : ""}
       ${order.status === "cancelled" && order.cancellation_reason ? `<div class="subtitle" style="margin-bottom:10px;color:#b91c1c;">Cancellation Reason: ${escapeHtml(order.cancellation_reason)}</div>` : ""}
 
       ${renderTimelineHtml(order.timeline)}
@@ -171,6 +173,68 @@
       window.print();
       document.body.classList.remove("printing-single");
     });
+  }
+
+  async function handleRetryPayment(orderId) {
+    showBanner("");
+    try {
+      const initRes = await global.ShopSphereAPI.createRazorpayOrder({ retry_order_id: orderId });
+      if (typeof global.Razorpay !== "function") {
+        throw new Error("Razorpay Checkout script failed to load.");
+      }
+      const rzpCfg = initRes.razorpay;
+      let handled = false;
+      const rzp = new global.Razorpay({
+        key: rzpCfg.key_id,
+        amount: rzpCfg.amount,
+        currency: rzpCfg.currency,
+        name: "ShopSphere",
+        description: `Retry Payment — ${initRes.order.order_number} (Test Mode)`,
+        order_id: rzpCfg.order_id,
+        prefill: rzpCfg.prefill,
+        theme: { color: "#ff6b35" },
+        handler: async (response) => {
+          handled = true;
+          try {
+            const verifyRes = await global.ShopSphereAPI.verifyRazorpayPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+            const idx = state.orders.findIndex((o) => Number(o.id) === Number(orderId));
+            if (idx !== -1 && verifyRes.order) state.orders[idx] = verifyRes.order;
+            renderOrders();
+            showToast(verifyRes.message || "Payment verified and order confirmed!", "success");
+          } catch (err) {
+            showBanner(err.message || "Payment verification failed.", "error");
+          }
+        },
+        modal: {
+          ondismiss: async () => {
+            if (handled) return;
+            handled = true;
+            await global.ShopSphereAPI.cancelRazorpayAttempt({ razorpay_order_id: rzpCfg.order_id }).catch(() => {});
+            showToast("Payment cancelled.", "error");
+          }
+        }
+      });
+      rzp.on("payment.failed", async (failResp) => {
+        if (handled) return;
+        handled = true;
+        const desc = failResp?.error?.description || "Payment failed";
+        await global.ShopSphereAPI.recordRazorpayFailure({
+          razorpay_order_id: rzpCfg.order_id,
+          reason: desc
+        }).catch(() => {});
+        const res = await global.ShopSphereAPI.getOrders().catch(() => null);
+        if (res && res.orders) state.orders = res.orders;
+        renderOrders();
+        showBanner(`Payment failed: ${desc}`, "error");
+      });
+      rzp.open();
+    } catch (err) {
+      showBanner(err.message || "Unable to retry Razorpay payment.", "error");
+    }
   }
 
   async function handleCancelOrder(orderId, orderNumber) {
@@ -252,6 +316,11 @@
                 ${order.status === "cancelled" && order.stock_restored ? ` · <span style="color:var(--success);font-weight:700;">Stock Restored</span>` : ""}
               </div>
               <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${
+                  order.can_retry_payment
+                    ? `<button type="button" class="btn btn-primary btn-sm" data-retry-order="${order.id}">Retry Payment</button>`
+                    : ""
+                }
                 <button type="button" class="btn btn-outline btn-sm" data-view-order="${order.id}">Details &amp; Print Summary</button>
                 ${
                   order.can_cancel
@@ -265,6 +334,10 @@
       .join("");
 
     bindFallbackImages(listEl);
+
+    listEl.querySelectorAll("[data-retry-order]").forEach((btn) => {
+      btn.addEventListener("click", () => handleRetryPayment(Number(btn.dataset.retryOrder)));
+    });
 
     listEl.querySelectorAll("[data-view-order]").forEach((btn) => {
       btn.addEventListener("click", () => openOrderModal(Number(btn.dataset.viewOrder)));
